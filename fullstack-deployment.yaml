@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: db
+    restart: always
+    environment:
+      MYSQL_DATABASE: event
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.backend
+    image: jarajapuindraneel/event-backend:v1
+    container_name: event-backend
+    restart: always
+    ports:
+      - "2025:2025"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/event
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+    image: jarajapuindraneel/event-frontend:v1
+    container_name: event-frontend
+    restart: always
+    ports:
+      - "8082:8082"
+    environment:
+      VITE_API_URL: http://localhost:2025/back2
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:

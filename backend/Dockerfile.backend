@@ -1,0 +1,31 @@
+# =========================
+# Step 1: Build the Spring Boot Application
+# =========================
+FROM eclipse-temurin:17-jdk-jammy AS build
+WORKDIR /app
+
+# Install Maven (if mvnw not included)
+RUN apt-get update && apt-get install -y maven
+
+# Copy source code
+COPY pom.xml .
+COPY src src
+
+# Build application
+RUN mvn clean package -DskipTests
+
+# =========================
+# Step 2: Runtime Container
+# =========================
+FROM eclipse-temurin:17-jdk-jammy
+WORKDIR /app
+
+# Copy the built JAR from previous stage
+COPY --from=build /app/target/*.jar app.jar
+
+# Expose backend port
+EXPOSE 2025
+
+# Run Spring Boot app
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
